@@ -11,6 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -22,6 +23,10 @@ public class CommandRunner {
     }
 
     public CommandResult run(List<String> command, Path workingDirectory) throws Exception {
+        return run(command, workingDirectory, null);
+    }
+
+    public CommandResult run(List<String> command, Path workingDirectory, Consumer<String> outputConsumer) throws Exception {
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.directory(workingDirectory.toFile());
         builder.redirectErrorStream(true);
@@ -29,13 +34,14 @@ public class CommandRunner {
         StringBuilder output = new StringBuilder();
         ExecutorService outputReader = Executors.newSingleThreadExecutor();
         try {
-            Future<?> readerTask = outputReader.submit(() -> readOutput(process, output));
+            Future<?> readerTask = outputReader.submit(() -> readOutput(process, output, outputConsumer));
             Duration timeout = Duration.ofMinutes(properties.getCommandTimeoutMinutes());
             boolean finished = process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS);
             if (!finished) {
                 process.destroyForcibly();
                 readerTask.cancel(true);
-                return new CommandResult(-1, output + "\n命令执行超时: " + timeout.toMinutes() + " 分钟");
+                appendOutput(output, "\n命令执行超时: " + timeout.toMinutes() + " 分钟", outputConsumer);
+                return new CommandResult(-1, output.toString());
             }
             readerTask.get(5, TimeUnit.SECONDS);
             return new CommandResult(process.exitValue(), output.toString());
@@ -44,14 +50,21 @@ public class CommandRunner {
         }
     }
 
-    private void readOutput(Process process, StringBuilder output) {
+    private void readOutput(Process process, StringBuilder output, Consumer<String> outputConsumer) {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                output.append(line).append(System.lineSeparator());
+                appendOutput(output, line + System.lineSeparator(), outputConsumer);
             }
         } catch (Exception ex) {
-            output.append("读取命令输出失败: ").append(ex.getMessage()).append(System.lineSeparator());
+            appendOutput(output, "读取命令输出失败: " + ex.getMessage() + System.lineSeparator(), outputConsumer);
+        }
+    }
+
+    private void appendOutput(StringBuilder output, String text, Consumer<String> outputConsumer) {
+        output.append(text);
+        if (outputConsumer != null) {
+            outputConsumer.accept(text);
         }
     }
 

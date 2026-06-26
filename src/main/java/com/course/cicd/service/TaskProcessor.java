@@ -47,16 +47,25 @@ public class TaskProcessor {
                 return;
             }
             Path buildContext = dockerfile.getParent();
+            taskLogService.appendBuildLog(taskId, "代码包已解压，使用构建目录: " + buildContext.toAbsolutePath() + "\n");
             DeployTask task = taskRepository.findById(taskId).orElseThrow();
-            CommandResult build = commandRunner.run(List.of(properties.getDockerCommand(), "build", "-t", task.getImageName(), "."), buildContext);
-            taskLogService.appendBuildLog(taskId, "$ docker build -t " + task.getImageName() + " .\n" + build.output());
+            taskLogService.appendBuildLog(taskId, "$ docker build -t " + task.getImageName() + " .\n");
+            CommandResult build = commandRunner.run(
+                    List.of(properties.getDockerCommand(), "build", "-t", task.getImageName(), "."),
+                    buildContext,
+                    log -> taskLogService.appendBuildLog(taskId, log)
+            );
             if (!build.success()) {
                 taskLogService.updateStatus(taskId, TaskStatus.BUILD_FAILED, "构建失败，退出码：" + build.exitCode() + "\n", null, null);
                 return;
             }
             if (properties.isPushImage()) {
-                CommandResult push = commandRunner.run(List.of(properties.getDockerCommand(), "push", task.getImageName()), buildContext);
-                taskLogService.appendBuildLog(taskId, "$ docker push " + task.getImageName() + "\n" + push.output());
+                taskLogService.appendBuildLog(taskId, "$ docker push " + task.getImageName() + "\n");
+                CommandResult push = commandRunner.run(
+                        List.of(properties.getDockerCommand(), "push", task.getImageName()),
+                        buildContext,
+                        log -> taskLogService.appendBuildLog(taskId, log)
+                );
                 if (!push.success()) {
                     taskLogService.updateStatus(taskId, TaskStatus.BUILD_FAILED, "镜像推送失败，退出码：" + push.exitCode() + "\n", null, null);
                     return;
@@ -73,8 +82,12 @@ public class TaskProcessor {
         DeployTask task = taskRepository.findById(taskId).orElseThrow();
         taskLogService.updateStatus(taskId, TaskStatus.DEPLOYING, null, "开始部署到 Kubernetes...\n", null);
         Path manifest = writeKubernetesManifest(task, taskRoot);
-        CommandResult apply = commandRunner.run(List.of(properties.getKubectlCommand(), "apply", "-f", manifest.toAbsolutePath().toString()), taskRoot);
-        taskLogService.appendDeployLog(taskId, "$ kubectl apply -f " + manifest + "\n" + apply.output());
+        taskLogService.appendDeployLog(taskId, "$ kubectl apply -f " + manifest + "\n");
+        CommandResult apply = commandRunner.run(
+                List.of(properties.getKubectlCommand(), "apply", "-f", manifest.toAbsolutePath().toString()),
+                taskRoot,
+                log -> taskLogService.appendDeployLog(taskId, log)
+        );
         if (!apply.success()) {
             taskLogService.updateStatus(taskId, TaskStatus.DEPLOY_FAILED, null, "Kubernetes 部署失败，退出码：" + apply.exitCode() + "\n", null);
             return;

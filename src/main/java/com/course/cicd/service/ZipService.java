@@ -16,12 +16,13 @@ public class ZipService {
                 paths.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
             }
         }
-        Files.createDirectories(targetDirectory);
+        Path targetRoot = targetDirectory.toAbsolutePath().normalize();
+        Files.createDirectories(targetRoot);
         try (ZipInputStream zipInputStream = new ZipInputStream(Files.newInputStream(archive))) {
             ZipEntry entry;
             while ((entry = zipInputStream.getNextEntry()) != null) {
-                Path destination = targetDirectory.resolve(entry.getName()).normalize();
-                if (!destination.startsWith(targetDirectory)) {
+                Path destination = targetRoot.resolve(entry.getName()).normalize();
+                if (!destination.startsWith(targetRoot)) {
                     throw new IOException("压缩包包含非法路径: " + entry.getName());
                 }
                 if (entry.isDirectory()) {

@@ -1,0 +1,10 @@
+.git
+.agents
+.codex
+workspace
+data
+*.mv.db
+*.trace.db
+target/surefire-reports
+target/generated-sources
+target/generated-test-sources
