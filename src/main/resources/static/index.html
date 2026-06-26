@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kubernetes CI/CD 课程设计</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main>
+    <section class="shell">
+      <aside class="side">
+        <h1>Kubernetes CI/CD</h1>
+        <p>上传代码压缩包，自动构建镜像并部署到 Kubernetes。</p>
+        <div class="steps">
+          <span>注册登录</span>
+          <span>上传 ZIP</span>
+          <span>Docker Build</span>
+          <span>Kubernetes Deploy</span>
+        </div>
+      </aside>
+
+      <section class="panel" id="authPanel">
+        <div class="tabs">
+          <button id="loginTab" class="active" type="button">登录</button>
+          <button id="registerTab" type="button">注册</button>
+        </div>
+        <form id="authForm" class="form">
+          <label>
+            用户名
+            <input id="username" required minlength="3" maxlength="64" autocomplete="username" />
+          </label>
+          <label>
+            密码
+            <input id="password" required minlength="6" maxlength="128" type="password" autocomplete="current-password" />
+          </label>
+          <button class="primary" id="authSubmit" type="submit">登录</button>
+          <p class="message" id="authMessage"></p>
+        </form>
+      </section>
+
+      <section class="workspace hidden" id="workspace">
+        <header class="topbar">
+          <div>
+            <strong id="currentUsername"></strong>
+            <span>已登录</span>
+          </div>
+          <button id="logoutBtn" type="button">退出</button>
+        </header>
+
+        <section class="upload">
+          <h2>上传代码压缩包</h2>
+          <form id="uploadForm">
+            <input id="zipFile" type="file" accept=".zip" />
+            <button class="primary" id="uploadBtn" disabled type="submit">创建部署任务</button>
+          </form>
+          <p class="message" id="taskMessage"></p>
+        </section>
+
+        <section class="content">
+          <div class="task-list">
+            <div class="list-title">
+              <h2>任务列表</h2>
+              <button id="refreshBtn" type="button">刷新</button>
+            </div>
+            <div id="taskList"></div>
+          </div>
+
+          <div class="task-detail hidden" id="taskDetail">
+            <div class="detail-head">
+              <h2 id="detailTitle"></h2>
+              <a id="serviceLink" href="#" target="_blank">访问应用</a>
+            </div>
+            <dl>
+              <dt>镜像</dt><dd id="detailImage"></dd>
+              <dt>K8s 资源</dt><dd id="detailResource"></dd>
+              <dt>状态</dt><dd id="detailStatus"></dd>
+            </dl>
+            <h3>构建日志</h3>
+            <pre id="buildLog"></pre>
+            <h3>部署日志</h3>
+            <pre id="deployLog"></pre>
+          </div>
+          <div class="empty" id="emptyDetail">选择一个任务查看详情。</div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

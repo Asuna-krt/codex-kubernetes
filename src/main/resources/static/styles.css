@@ -1,0 +1,307 @@
+:root {
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #667085;
+  --line: #d8dee8;
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --accent: #147c72;
+  --accent-strong: #0f5f57;
+  --warn: #a15c07;
+  --danger: #b42318;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 14px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.primary:hover {
+  background: var(--accent-strong);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: 100vh;
+}
+
+.side {
+  padding: 44px 32px;
+  color: white;
+  background: #16213a;
+}
+
+.side h1 {
+  margin: 0 0 16px;
+  font-size: 34px;
+  line-height: 1.08;
+}
+
+.side p {
+  margin: 0 0 30px;
+  color: #d7deef;
+  line-height: 1.7;
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+}
+
+.steps span {
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 6px;
+  padding: 12px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.panel {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, calc(100vw - 40px));
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tabs .active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.form,
+.upload form {
+  display: grid;
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: white;
+}
+
+.workspace {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+}
+
+.topbar,
+.upload,
+.content {
+  padding: 22px 28px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+
+.topbar span {
+  margin-left: 10px;
+  color: var(--muted);
+}
+
+.upload {
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfe;
+}
+
+.upload h2,
+.task-list h2,
+.task-detail h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.upload form {
+  grid-template-columns: 1fr auto;
+}
+
+.message {
+  margin: 12px 0 0;
+  color: var(--warn);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  min-height: 0;
+}
+
+.task-list,
+.task-detail,
+.empty {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+.task-list {
+  padding: 16px;
+  height: fit-content;
+}
+
+.list-title,
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  margin-top: 10px;
+  text-align: left;
+}
+
+.task-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-item.selected {
+  border-color: var(--accent);
+}
+
+.task-detail {
+  min-width: 0;
+  padding: 20px;
+}
+
+.task-detail a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0 0 20px;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+pre {
+  max-height: 280px;
+  overflow: auto;
+  margin: 0;
+  padding: 14px;
+  border-radius: 6px;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  color: var(--muted);
+}
+
+.ok {
+  color: var(--accent);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.running {
+  color: var(--warn);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 920px) {
+  .shell,
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    padding: 28px 22px;
+  }
+
+  .upload form {
+    grid-template-columns: 1fr;
+  }
+}

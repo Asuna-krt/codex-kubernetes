@@ -1,0 +1,34 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/course_cicd?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:course}
+    password: ${DB_PASSWORD:course123}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+course:
+  jwt-secret: ${JWT_SECRET:change-this-secret-before-production-use-please}
+  jwt-expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  upload-root: ${UPLOAD_ROOT:./workspace/uploads}
+  docker-command: ${DOCKER_COMMAND:docker}
+  kubectl-command: ${KUBECTL_COMMAND:kubectl}
+  registry: ${IMAGE_REGISTRY:registry.local:5000}
+  image-prefix: ${IMAGE_PREFIX:course-app}
+  push-image: ${PUSH_IMAGE:true}
+  kubernetes-namespace: ${K8S_NAMESPACE:default}
+  node-ip: ${NODE_IP:localhost}
+  container-port: ${CONTAINER_PORT:8080}
+  command-timeout-minutes: ${COMMAND_TIMEOUT_MINUTES:20}
